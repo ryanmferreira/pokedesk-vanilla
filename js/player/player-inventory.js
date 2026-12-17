@@ -336,14 +336,15 @@ function renderMoveItemModal() {
     cancelButton.className = 'flex-grow with-icon icon-close';
     cancelButton.textContent = 'Cancel';
     cancelButton.title = 'Cancel moving this item';
-    moveButton.title = 'Move this item to the selected category';
-    moveButton.setAttribute('aria-label', 'Move this item to the selected category');
     cancelButton.addEventListener('click', closeMoveItemModal);
 
     const moveButton = document.createElement('button');
+    moveButton.title = 'Move this item to the selected category';
+    moveButton.setAttribute('aria-label', 'Move this item to the selected category');
     moveButton.type = 'button';
     moveButton.className = 'btn-red flex-grow with-icon icon-swap';
     moveButton.textContent = 'Move';
+
     moveButton.addEventListener('click', () => {
         moveInventoryItem(select.value);
     });

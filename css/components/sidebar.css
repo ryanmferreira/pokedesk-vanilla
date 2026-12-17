@@ -59,6 +59,13 @@ nav button:hover {
     display: none;
 }
 
+@media screen and (min-width: 1600px) {
+    nav {
+        max-width: 15%;
+        min-width: 15%;
+    }
+}
+
 @media screen and (max-width: 720px) {
     main {
         padding-bottom: var(--default-padding) !important;

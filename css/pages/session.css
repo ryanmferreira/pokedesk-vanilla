@@ -15,7 +15,6 @@
 }
 
 .health-layout {
-    align-items: center;
     height: 100%;
     position: relative;
     gap: 24px;
@@ -106,8 +105,9 @@
 }
 
 .pokemon-slot .avatar-box {
-    width: 64px;
-    height: 64px;
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
 }
 
 .empty-slot {

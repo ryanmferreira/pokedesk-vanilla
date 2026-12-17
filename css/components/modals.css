@@ -147,12 +147,16 @@
 }
 
 .detail-box {
-    border: var(--border-dashed);
-    padding: 8px 10px;
+    height: 100%;
+    padding: 8px;
     display: flex;
     box-sizing: border-box;
     background-color: transparent;
     min-width: 0;
+}
+
+.tiles .detail-box {
+    border: var(--border-dashed);
 }
 
 .avatar-box {
