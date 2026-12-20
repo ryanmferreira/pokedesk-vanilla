@@ -39,7 +39,7 @@ export function renderPokemonParty() {
         const { level } = calculateLevel(pokemonInfo.xp, pokemonInfo.levelSpeed);
 
         pokemonSlot.innerHTML = `
-            <div class="detail-box avatar-box">
+            <div class="detail-box avatar-box pokemon-avatar">
                 <img class="flex-grow" src="${pokemonInfo.imgUrl || "/assets/icons/pokeball.svg"}" alt="${pokemonInfo.species}">
             </div>
 

@@ -149,6 +149,7 @@
 .detail-box {
     height: 100%;
     padding: 8px;
+    border: var(--border-dashed);
     display: flex;
     box-sizing: border-box;
     background-color: transparent;
