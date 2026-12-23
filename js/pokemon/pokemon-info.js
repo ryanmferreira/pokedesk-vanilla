@@ -32,11 +32,11 @@ const typeColors = {
     light: "#E8C547"
 };
 
-function getTypeColor(type) {
+export function getTypeColor(type) {
     return typeColors[(type || "").toLowerCase()] || "#6B7280";
 }
 
-function getReadableTextColor(hexColor) {
+export function getReadableTextColor(hexColor) {
     const hex = (hexColor || "").replace("#", "");
 
     if (hex.length !== 6) {

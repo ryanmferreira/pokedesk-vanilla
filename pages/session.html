@@ -788,6 +788,7 @@
      ========================================================================== -->
 
     <div id="pokemon-info-modal" class="modal-overlay hidden">
+        <div class="pokemon-info-shell">
         <div class="modal-card pokemon-info-modal-card container">
 
             <!-- Header -->
@@ -796,7 +797,10 @@
                 <div class="column pokemon-info-title">
                     <span class="panel-label">Pokémon Inspection</span>
 
-                    <h2 id="info-pokemon-name">Pokémon</h2>
+                    <div class="static-row pokemon-info-name-row">
+                        <h2 id="info-pokemon-name">Pokémon</h2>
+                        <span id="info-pokemon-level" class="pokemon-info__level-badge">LVL 1</span>
+                    </div>
 
                     <span id="info-pokemon-gender" class="tiny-text">-</span>
 
@@ -825,6 +829,10 @@
                 <button id="close-pokemon-info-modal" type="button" class="btn-red with-icon icon-close"
                     aria-label="Close Pokémon information" title="Close Pokémon information">Close</button>
             </div>
+        </div>
+
+        <aside id="pokemon-info-attacks" class="modal-card pokemon-info-attacks-card container"
+            aria-label="Pokémon attacks"></aside>
         </div>
     </div>
 

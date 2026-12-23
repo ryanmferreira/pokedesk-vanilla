@@ -1012,6 +1012,28 @@ main {
     margin: 0;
 }
 
+.pokemon-info-name-row {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.pokemon-info__level-badge {
+    flex: 0 0 auto;
+    align-self: flex-start;
+
+    padding: 3px 8px;
+    background-color: var(--background-color);
+    color: var(--white-color);
+
+    font-size: var(--font-size-medium);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
 .pokemon-info__types {
     flex-wrap: wrap;
     gap: 4px;

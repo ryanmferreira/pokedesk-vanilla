@@ -140,6 +140,13 @@
     text-overflow: ellipsis;
 }
 
+.gm-modal-name-row {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
 .gm-role-badge {
     align-self: flex-start;
 }

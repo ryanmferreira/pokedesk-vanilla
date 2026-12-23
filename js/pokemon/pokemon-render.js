@@ -1,6 +1,7 @@
-import { renderTypeBadges } from "./pokemon-info.js";
+import { getReadableTextColor, getTypeColor, renderTypeBadges } from "./pokemon-info.js";
 import { checkPokemons, handlePokemonEdit, handlePokemonSelect, maxPartySize, updateLifeBar, updateXpBar } from "./pokemon-management.js";
 import { calculateLevel, getMaxHp } from "./pokemon-rules.js";
+import { showMessage } from "../components/message-modal.js";
 
 /* ==========================================================================
    CAPTURED POKEMON MANAGEMENT
@@ -11,6 +12,22 @@ const teamSizeElement = document.getElementById('team-size');
 const capturedPokemonElement = document.getElementById('captured-pokemon-list');
 const pokemonLocationSelect = document.getElementById('pokemon-location-change');
 const pokemonAttacksElement = document.getElementById('attacks-grid');
+
+document.addEventListener('click', (event) => {
+    const effectButton = event.target.closest?.('.attack-card__effect-btn');
+
+    if (!effectButton || effectButton.disabled) {
+        return;
+    }
+
+    const effect = effectButton.dataset.attackEffect;
+    if (!effect) {
+        return;
+    }
+
+    const attackName = effectButton.dataset.attackName || "Attack";
+    showMessage(effect, { title: `${attackName} - Effect`, okText: "Close" });
+});
 
 /* ==========================================================================
    POKEMON PARTY
@@ -100,6 +117,16 @@ function detailTile(label, value, wrap = false) {
     `;
 }
 
+function formatLevelSpeed(levelSpeed) {
+    const value = String(levelSpeed || "").trim();
+
+    if (!value) {
+        return "-";
+    }
+
+    return value.charAt(0).toUpperCase() + value.slice(1);
+}
+
 export function getHealthState(percentage) {
     const numericPercentage = parseFloat(percentage);
 
@@ -136,38 +163,94 @@ export function statBar(label, value, variant, percentage, state = "") {
     `;
 }
 
-function renderAttackCard(attack) {
-    const typeBadge = attack.type ? renderTypeBadges(attack.type) : "";
+function isEmptyAttackSlot(attack) {
+    if (!attack) {
+        return true;
+    }
 
-    const effect = attack.haveEffect && attack.effect
-        ? `<p class="attack-card__effect"><span class="panel-label">EFFECT</span> ${attack.effect}</p>`
+    const name = String(attack.name || "").trim();
+    const hasName = name !== "" && name.toLowerCase() !== "attack name";
+    const hasStats = [attack.pwr, attack.acc, attack.pp].some(value => Number(value) > 0);
+    const hasType = Boolean(attack.type && attack.type !== "None");
+    const hasEffect = Boolean(
+        attack.haveEffect
+        && attack.effect
+        && String(attack.effect).trim() !== ""
+        && String(attack.effect).trim().toLowerCase() !== "regular damage"
+    );
+
+    return !hasName && !hasStats && !hasType && !hasEffect;
+}
+
+function renderEmptyAttackCard() {
+    return `
+        <article class="attack-card attack-card--empty">
+            <span class="attack-card__empty-label">Empty move slot</span>
+        </article>
+    `;
+}
+
+function escapeAttribute(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;");
+}
+
+function formatAttackValue(value, suffix = "") {
+    const numericValue = Number(value);
+
+    if (!Number.isFinite(numericValue) || numericValue <= 0) {
+        return "~";
+    }
+
+    return `${numericValue}${suffix}`;
+}
+
+function renderAttackCard(attack) {
+    const attackName = attack.name || "Unnamed Attack";
+    const safeAttackName = escapeAttribute(attackName);
+    const hasType = attack.type && attack.type !== "None";
+    const typeBadge = hasType ? renderTypeBadges(attack.type) : "";
+    const typeColor = hasType ? getTypeColor(attack.type) : "";
+    const typeStyle = hasType
+        ? ` style="--attack-type-color: ${typeColor}; --attack-type-text-color: ${getReadableTextColor(typeColor)};"`
         : "";
+    const hasEffect = Boolean(attack.haveEffect && attack.effect && String(attack.effect).trim() !== "");
+    const effectButton = hasEffect
+        ? `<button type="button" class="attack-card__effect-btn with-icon icon-arrow-right"
+                data-attack-name="${safeAttackName}"
+                data-attack-effect="${escapeAttribute(attack.effect)}"
+                title="View attack effect">View Effect</button>`
+        : `<button type="button" class="attack-card__effect-btn with-icon icon-arrow-right" disabled
+                title="This attack has no effect">View Effect</button>`;
 
     return `
-        <article class="attack-card">
+        <article class="attack-card"${typeStyle}>
             <header class="attack-card__head">
-                <h4>${attack.name}</h4>
+                <h4 title="${safeAttackName}">${attackName}</h4>
                 ${typeBadge}
             </header>
 
             <div class="attack-card__stats">
                 <div class="attack-stat attack-stat--main">
                     <span class="attack-stat__label">POWER</span>
-                    <span class="attack-stat__value">${attack.pwr ?? 0}</span>
+                    <span class="attack-stat__value">${formatAttackValue(attack.pwr)}</span>
                 </div>
 
                 <div class="attack-stat attack-stat--main">
                     <span class="attack-stat__label">ACC</span>
-                    <span class="attack-stat__value">${attack.acc ?? 0}%</span>
+                    <span class="attack-stat__value">${formatAttackValue(attack.acc, "%")}</span>
                 </div>
 
                 <div class="attack-stat attack-stat--muted">
                     <span class="attack-stat__label">PP</span>
-                    <span class="attack-stat__value">${attack.pp ?? 0}</span>
+                    <span class="attack-stat__value">${formatAttackValue(attack.pp)}</span>
                 </div>
             </div>
 
-            ${effect}
+            ${effectButton}
         </article>
     `;
 }
@@ -177,20 +260,11 @@ function renderAttackCard(attack) {
  * (session) and the Game Master modals so they always stay in sync.
  */
 export function renderPokemonDetails(pokemon) {
-    const { level, currentXpInLevel, costForNextLevel } = calculateLevel(pokemon.xp, pokemon.levelSpeed);
+    const { currentXpInLevel, costForNextLevel } = calculateLevel(pokemon.xp, pokemon.levelSpeed);
 
     const maxHp = getMaxHp(pokemon);
     const currentHp = pokemon.hp ?? 0;
     const status = pokemon.status || {};
-
-    const attacks = [];
-    if (Array.isArray(pokemon.attacks)) {
-        for (const attack of pokemon.attacks) {
-            if (attack && attack.name && attack.name.trim() !== "") {
-                attacks.push(attack);
-            }
-        }
-    }
 
     return `
         <div class="inspect-layout">
@@ -203,7 +277,7 @@ export function renderPokemonDetails(pokemon) {
                     </div>
 
                     <div class="tiles info-tiles">
-                        ${detailTile("LEVEL", level)}
+                        ${detailTile("LEVEL SPEED", formatLevelSpeed(pokemon.levelSpeed), true)}
                         ${detailTile("HAPPINESS", `${pokemon.happiness ?? 0} / 10`)}
                         ${detailTile("NATURE", pokemon.nature || "-", true)}
                         ${detailTile("ABILITY", pokemon.ability || "-", true)}
@@ -248,18 +322,34 @@ export function renderPokemonDetails(pokemon) {
                 </div>
             </div>
 
-            <div class="inspect-layout__side">
-                <div class="detail-section">
-                    <div class="section-head">
-                        <h3 class="section-title">ATTACKS</h3>
-                        <span class="section-count">${attacks.length}</span>
-                    </div>
+        </div>
+    `;
+}
 
-                    <div class="attack-grid">
-                        ${attacks.length > 0 ? attacks.map(renderAttackCard).join("") : `<span class="tiny-text">No attacks available.</span>`}
-                    </div>
-                </div>
-            </div>
+/**
+ * Builds the attacks panel markup shown beside the Pokémon inspection modal.
+ */
+export function renderPokemonAttacksPanel(pokemon) {
+    const attacks = Array.isArray(pokemon?.attacks)
+        ? pokemon.attacks.filter(Boolean)
+        : [];
+    const filledAttackCount = attacks.filter(attack => !isEmptyAttackSlot(attack)).length;
+    const attackCountLabel = attacks.length > 0
+        ? `${filledAttackCount} / ${attacks.length}`
+        : "0";
+
+    return `
+        <div class="section-head">
+            <h3 class="section-title">ATTACKS</h3>
+            <span class="section-count">${attackCountLabel}</span>
+        </div>
+
+        <hr>
+
+        <div class="attack-list">
+            ${attacks.length > 0
+        ? attacks.map(attack => isEmptyAttackSlot(attack) ? renderEmptyAttackCard() : renderAttackCard(attack)).join("")
+        : `<span class="tiny-text">No attacks available.</span>`}
         </div>
     `;
 }
@@ -271,9 +361,11 @@ export function renderPokemonDetails(pokemon) {
 export function openPokemonInfoModal(pokemonInfo) {
     const modal = document.getElementById('pokemon-info-modal');
     const content = document.getElementById('pokemon-info-content');
+    const attacksEl = document.getElementById('pokemon-info-attacks');
     const nameEl = document.getElementById('info-pokemon-name');
     const typesEl = document.getElementById('info-pokemon-types');
     const genderEl = document.getElementById('info-pokemon-gender');
+    const levelEl = document.getElementById('info-pokemon-level');
     const trainerEl = document.getElementById('info-pokemon-trainer');
 
     const editPokemonBtn = document.getElementById('edit-pokemon-btn');
@@ -300,12 +392,21 @@ export function openPokemonInfoModal(pokemonInfo) {
         genderEl.textContent = pokemonInfo.gender || "-";
     }
 
+    if (levelEl) {
+        const { level } = calculateLevel(pokemonInfo.xp, pokemonInfo.levelSpeed);
+        levelEl.textContent = `LVL ${level}`;
+    }
+
     if (trainerEl) {
         const playerName = document.querySelector('.get-player-name')?.textContent?.trim();
         trainerEl.textContent = playerName || "Unknown";
     }
 
     content.innerHTML = renderPokemonDetails(pokemonInfo);
+
+    if (attacksEl) {
+        attacksEl.innerHTML = renderPokemonAttacksPanel(pokemonInfo);
+    }
 
     modal.classList.remove("hidden");
 }

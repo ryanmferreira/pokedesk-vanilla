@@ -141,3 +141,7 @@
 .icon-history::before {
     content: "\f02da";
 }
+
+.icon-arrow-right::before {
+    content: "\f0054";
+}

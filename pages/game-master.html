@@ -92,10 +92,14 @@
 
     <!-- POKÉMON INFORMATION MODAL -->
     <div id="pokemon-attacks-modal" class="modal-overlay hidden">
+        <div class="pokemon-info-shell">
         <div class="modal-card container gm-pokemon-modal">
             <div class="static-row align-between gm-modal-head">
                 <div class="gm-modal-identity-text">
-                    <h2 id="attacks-pokemon-name">Pokémon</h2>
+                    <div class="static-row gm-modal-name-row">
+                        <h2 id="attacks-pokemon-name">Pokémon</h2>
+                        <span id="attacks-pokemon-level" class="pokemon-info__level-badge">LVL 1</span>
+                    </div>
                     <span id="attacks-pokemon-gender" class="tiny-text">-</span>
                     <span id="attacks-pokemon-info" class="static-row pokemon-info__types"></span>
                 </div>
@@ -109,6 +113,10 @@
             <div id="pokemon-attacks-content" class="gm-modal-content">
                 <!-- Pokémon information rendered by JS -->
             </div>
+        </div>
+
+        <aside id="pokemon-attacks-aside" class="modal-card pokemon-info-attacks-card container"
+            aria-label="Pokémon attacks"></aside>
         </div>
     </div>
 

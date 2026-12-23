@@ -8,7 +8,7 @@ import { hideLoading, showLoading } from "/js/components/loading.js";
 import { showMessage } from "/js/components/message-modal.js";
 import { renderTypeBadges } from "/js/pokemon/pokemon-info.js";
 import { updateLifeBar } from "/js/pokemon/pokemon-management.js";
-import { renderPokemonDetails, statBar } from "/js/pokemon/pokemon-render.js";
+import { renderPokemonAttacksPanel, renderPokemonDetails, statBar } from "/js/pokemon/pokemon-render.js";
 import { calculateLevel, getMaxHp } from "/js/pokemon/pokemon-rules.js";
 
 /* ==========================================================================
@@ -42,7 +42,9 @@ const closePokemonAttacksModalButton = document.getElementById("close-pokemon-at
 const attacksPokemonName = document.getElementById("attacks-pokemon-name");
 const attacksPokemonInfo = document.getElementById("attacks-pokemon-info");
 const attacksPokemonGender = document.getElementById("attacks-pokemon-gender");
+const attacksPokemonLevel = document.getElementById("attacks-pokemon-level");
 const pokemonAttacksContent = document.getElementById("pokemon-attacks-content");
+const pokemonAttacksAside = document.getElementById("pokemon-attacks-aside");
 
 /* ==========================================================================
    POKEMON INFORMATION MODAL
@@ -61,7 +63,16 @@ function openPokemonAttacksModal(pokemon) {
         attacksPokemonGender.textContent = pokemon.gender || "-";
     }
 
+    if (attacksPokemonLevel) {
+        const { level } = calculateLevel(pokemon.xp, pokemon.levelSpeed);
+        attacksPokemonLevel.textContent = `LVL ${level}`;
+    }
+
     pokemonAttacksContent.innerHTML = renderPokemonDetails(pokemon);
+
+    if (pokemonAttacksAside) {
+        pokemonAttacksAside.innerHTML = renderPokemonAttacksPanel(pokemon);
+    }
 
     pokemonAttacksModal.classList.remove("hidden");
 }
