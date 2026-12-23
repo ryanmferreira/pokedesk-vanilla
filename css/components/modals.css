@@ -549,7 +549,6 @@
 }
 
 .pokemon-slot.empty-slot {
-    border: var(--border-dotted);
     opacity: 0.6;
     justify-content: center;
     align-items: center;
@@ -622,6 +621,18 @@
 
     background-color: var(--green-color);
     transition: width 0.3s ease;
+}
+
+.stat-bar--healthy .stat-bar__fill {
+    background-color: var(--green-color);
+}
+
+.stat-bar--wounded .stat-bar__fill {
+    background-color: var(--input-color);
+}
+
+.stat-bar--critical .stat-bar__fill {
+    background-color: var(--red-color);
 }
 
 .stat-bar--xp .stat-bar__fill {

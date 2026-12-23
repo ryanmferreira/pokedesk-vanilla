@@ -65,7 +65,7 @@
     --border-active: var(--border-width) solid var(--border-indicator-color);
     --border-inverse: var(--border-width) solid var(--border-inverse-color);
     --border-transparent: var(--border-width) solid var(--border-transparent-color);
-    --focus-outline: var(--border-width) solid var(--border-accent-color);
+    --focus-outline: 2px solid var(--border-accent-color);
     --border-hr: 1px dashed var(--border-color);
 
     /* Bars */

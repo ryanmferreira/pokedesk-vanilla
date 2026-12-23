@@ -63,12 +63,12 @@
         </div>
 
         <!-- Main Grid -->
-        <div class="grid main-grid expand">
+        <div class="grid main-grid">
 
-            <!-- Basic Information -->
-            <div class="container">
+            <!-- Player Information -->
+            <div class="container session-info">
                 <div class="static-row align-between">
-                    <h2>Basic information</h2>
+                    <h2>Player Information</h2>
                     <button id="add-image-button" class="with-icon icon-image"
                         title="Add or change your character image">Add Image</button>
                 </div>
@@ -102,54 +102,8 @@
                 </div>
             </div>
 
-            <!-- Player Health -->
-            <div class="container flex-grow">
-                <h2>Player Health</h2>
-
-                <hr>
-
-                <div class="static-row health-layout">
-                    <div class="hp-donut" style="--percentage: 100%;">
-                        <div class="donut-text">
-                            <span id="hp-percentage">100%</span>
-                            <small id="hp-status">5/5</small>
-                        </div>
-                    </div>
-
-                    <div class="column maximum-health-box">
-                        <h6>Max HP</h6>
-                        <h1 id="max-hp">5</h1>
-                    </div>
-
-                    <div class="column current-health-box">
-                        <h6>Current HP</h6>
-                        <div class="static-row counter-control">
-                            <button class="plus-button" onclick="alterHP(-1)" title="Decrease current HP"
-                                aria-label="Decrease current HP">-</button>
-                            <span id="hp-display">5</span>
-                            <button class="plus-button" onclick="alterHP(+1)" title="Increase current HP"
-                                aria-label="Increase current HP">+</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Character Pokémon Team -->
-            <div class="container flex-grow">
-                <div class="static-row align-between">
-                    <h2>Pokémon Party</h2>
-                    <h2 id="team-size">0 / 6</h2>
-                </div>
-
-                <hr>
-
-                <div id="pokemon-grid" class="pokemon-grid flex-grow">
-                    <!-- Lines goes here -->
-                </div>
-            </div>
-
             <!-- Character Attributes -->
-            <div class="container flex-grow">
+            <div class="container session-attributes">
                 <div class="static-row align-between">
                     <h2>Attributes</h2>
                     <h6 id="points-label" class="points-label">Points to distribute: 0</h6>
@@ -213,6 +167,62 @@
                                 aria-label="Increase agility">+</button>
                         </div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Player Health -->
+            <div id="player-health" class="container player-health session-health" data-health-state="healthy">
+                <h2>Player Health</h2>
+
+                <hr>
+
+                <div class="player-health-content">
+                    <div class="health-layout">
+                        <div class="hp-donut" style="--percentage: 100%;">
+                            <div class="donut-text">
+                                <span id="hp-percentage">100%</span>
+                                <small id="hp-status">5/5</small>
+                            </div>
+                        </div>
+
+                        <div class="player-health-controls">
+                            <div class="player-health-panel player-health-max">
+                                <div class="player-health-max-value">
+                                    <span id="max-hp" class="player-health-value">5</span>
+                                    <span class="player-health-unit">Max HP</span>
+                                </div>
+                            </div>
+
+                            <div class="player-health-panel player-health-current">
+                                <div class="player-health-meta">
+                                    <span class="panel-label">Current HP</span>
+                                    <span id="hp-current-percentage" class="player-health-caption">100%</span>
+                                </div>
+
+                                <div class="static-row counter-control player-health-counter">
+                                    <button type="button" class="plus-button" onclick="alterHP(-1)"
+                                        title="Decrease current HP" aria-label="Decrease current HP">-</button>
+                                    <span id="hp-display" class="player-health-value">5</span>
+                                    <button type="button" class="plus-button" onclick="alterHP(+1)"
+                                        title="Increase current HP" aria-label="Increase current HP">+</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Character Pokémon Team -->
+            <div class="container session-party">
+                <div class="static-row align-between">
+                    <h2>Pokémon Party</h2>
+                    <h2 id="team-size">0 / 6</h2>
+                </div>
+
+                <hr>
+
+                <div id="pokemon-grid" class="pokemon-grid">
+                    <!-- Lines goes here -->
                 </div>
             </div>
         </div>

@@ -10,10 +10,13 @@ const avaliablePoints = document.getElementById('points-label');
 const lastSavedElement = document.getElementById('last-saved');
 
 // Player Health Displays
+const playerHealthElement = document.getElementById('player-health');
 const maxHpElement = document.getElementById('max-hp');
 const currentHpElement = document.getElementById('hp-display');
 const hpPercentageElement = document.getElementById('hp-percentage');
+const hpCurrentPercentageElement = document.getElementById('hp-current-percentage');
 const hpStatusElement = document.getElementById('hp-status');
+const hpDonutElement = document.querySelector('.hp-donut');
 
 // Player Form Inputs
 const characterName = document.getElementById('character-name');
@@ -57,12 +60,12 @@ export function updatePlayerHP() {
         currentHpElement.textContent = currentHp;
     }
 
-    if (hpStatusElement) {
-        hpStatusElement.textContent = `${currentHp}/${maxHp}`;
-    }
-
     if (maxHpElement) {
         maxHpElement.textContent = maxHp;
+    }
+
+    if (hpStatusElement) {
+        hpStatusElement.textContent = `${currentHp}/${maxHp}`;
     }
 
     const percentage = maxHp > 0
@@ -73,9 +76,24 @@ export function updatePlayerHP() {
         hpPercentageElement.textContent = `${percentage}%`;
     }
 
-    const hpDonut = document.querySelector('.hp-donut');
-    if (hpDonut) {
-        hpDonut.style.setProperty('--percentage', `${percentage}%`);
+    if (hpCurrentPercentageElement) {
+        hpCurrentPercentageElement.textContent = `${percentage}%`;
+    }
+
+    let healthState = 'healthy';
+
+    if (percentage < 30) {
+        healthState = 'critical';
+    } else if (percentage <= 75) {
+        healthState = 'wounded';
+    }
+
+    if (playerHealthElement) {
+        playerHealthElement.dataset.healthState = healthState;
+    }
+
+    if (hpDonutElement) {
+        hpDonutElement.style.setProperty('--percentage', `${percentage}%`);
     }
 }
 

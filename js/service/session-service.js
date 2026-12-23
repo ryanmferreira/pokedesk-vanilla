@@ -2,7 +2,7 @@ import { database } from "/js/database/database.js";
 import { getUserData } from "/js/service/auth-service.js";
 import { showMessage } from "/js/components/message-modal.js";
 
-import { get, onValue, push, ref, set } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { equalTo, get, onValue, orderByChild, push, query, ref, set, update } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
 const createSessionButton = document.getElementById('create-session');
 const createSessionNameInput = document.getElementById('create-session-name');
@@ -61,6 +61,67 @@ export async function getSessionInfo(sessionId) {
     return null;
 }
 
+export async function getUserSessions(ownerId) {
+    if (!ownerId) {
+        return [];
+    }
+
+    const sessionsRef = ref(database, 'sessions/');
+    const userSessionsQuery = query(sessionsRef, orderByChild('owner'), equalTo(ownerId));
+    const snapshot = await get(userSessionsQuery);
+
+    const sessions = [];
+
+    snapshot.forEach((childSnapshot) => {
+        sessions.push({
+            id: childSnapshot.key,
+            ...childSnapshot.val()
+        });
+    });
+
+    return sessions.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+export async function getPlayerSessions(userId) {
+    if (!userId) {
+        return [];
+    }
+
+    const charactersRef = ref(database, 'characters/');
+    const playerSessionsRef = ref(database, `users/${userId}/playerSessions/`);
+
+    const [playerSessionsSnapshot, charactersSnapshot] = await Promise.all([
+        get(playerSessionsRef),
+        get(query(charactersRef, orderByChild('userId'), equalTo(userId)))
+    ]);
+
+    const sessionIds = new Set();
+
+    playerSessionsSnapshot.forEach((childSnapshot) => {
+        if (childSnapshot.val()) {
+            sessionIds.add(childSnapshot.key);
+        }
+    });
+
+    charactersSnapshot.forEach((childSnapshot) => {
+        const character = childSnapshot.val();
+
+        if (character?.sessionId) {
+            sessionIds.add(character.sessionId);
+        }
+    });
+
+    const sessions = await Promise.all(
+        [...sessionIds].map(async (sessionId) => {
+            const session = await getSessionInfo(sessionId);
+
+            return session ? { id: sessionId, ...session } : null;
+        })
+    );
+
+    return sessions.filter((session) => session && session.owner !== userId).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
 export async function joinSession(sessionId) {
     try {
         if (!sessionId) {
@@ -79,6 +140,13 @@ export async function joinSession(sessionId) {
         if (!sessionInfo) {
             await showMessage("Session not founded!", { title: 'Session not found' });
             return;
+        }
+
+        if (sessionInfo.owner !== user.uid) {
+            await update(ref(database), {
+                [`sessions/${sessionId}/players/${user.uid}`]: true,
+                [`users/${user.uid}/playerSessions/${sessionId}`]: true
+            });
         }
 
         setSession(sessionId);

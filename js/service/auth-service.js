@@ -2,7 +2,7 @@ import { database } from "/js/database/database.js";
 import { auth, googleProvider, signInWithPopup, signOut } from "/js/database/firebase-config.js";
 import { showMessage } from "/js/components/message-modal.js";
 
-import { ref, set } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
+import { ref, update } from "https://www.gstatic.com/firebasejs/12.16.0/firebase-database.js";
 
 const logInButton = document.getElementById('login-with-google');
 const logOutButton = document.getElementById('log-out');
@@ -29,7 +29,7 @@ async function saveUserToDatabase(user) {
 
         const userRef = ref(database, `users/${user.uid}`);
 
-        await set(userRef, userData);
+        await update(userRef, userData);
 
         console.log("User saved to database Successfully!");
     } catch (error) {

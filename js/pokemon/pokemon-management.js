@@ -2,7 +2,7 @@ import { characterState } from "../player/player-state.js";
 import { showMessage } from "../components/message-modal.js";
 import { loadAttackType, renderTypeBadges } from "./pokemon-info.js";
 import { clearSelection, closeEditPokemon, openEditPokemon, showSelectedPokemon } from "./pokemon-modals.js";
-import { openPokemonInfoModal, renderAllPokemon, renderCapturedPokemons, renderPokemonAttacks } from "./pokemon-render.js";
+import { getHealthState, openPokemonInfoModal, renderAllPokemon, renderCapturedPokemons, renderPokemonAttacks } from "./pokemon-render.js";
 import { addXP, calculateLevel, getMaxHp, updateLevel } from "./pokemon-rules.js";
 
 /* ==========================================================================
@@ -160,6 +160,12 @@ export function loadCurrentPokemonInfo() {
 
     selectedHealthBarDetails.style.width = updateLifeBar(currentPokemon);
     selectedXpBarDetails.style.width = updateXpBar(currentPokemon);
+
+    const selectedHealthBar = selectedHealthBarDetails.closest('.stat-bar');
+    if (selectedHealthBar) {
+        selectedHealthBar.classList.remove('stat-bar--healthy', 'stat-bar--wounded', 'stat-bar--critical');
+        selectedHealthBar.classList.add(`stat-bar--${getHealthState(updateLifeBar(currentPokemon))}`);
+    }
 }
 
 export function handlePokemonEdit() {

@@ -100,9 +100,30 @@ function detailTile(label, value, wrap = false) {
     `;
 }
 
-export function statBar(label, value, variant, percentage) {
+export function getHealthState(percentage) {
+    const numericPercentage = parseFloat(percentage);
+
+    if (Number.isNaN(numericPercentage)) {
+        return "healthy";
+    }
+
+    if (numericPercentage < 30) {
+        return "critical";
+    }
+
+    if (numericPercentage <= 75) {
+        return "wounded";
+    }
+
+    return "healthy";
+}
+
+export function statBar(label, value, variant, percentage, state = "") {
+    const resolvedState = state || (variant === "hp" ? getHealthState(percentage) : "");
+    const stateClass = resolvedState ? ` stat-bar--${resolvedState}` : "";
+
     return `
-        <div class="stat-bar stat-bar--${variant}">
+        <div class="stat-bar stat-bar--${variant}${stateClass}">
             <div class="stat-bar__head">
                 <span class="stat-bar__label">${label}</span>
                 <span class="stat-bar__value">${value}</span>

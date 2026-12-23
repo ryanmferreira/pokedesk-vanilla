@@ -459,6 +459,8 @@ function renderSessionCharacters() {
                         </div>
                     </div>
 
+                    <hr>
+
                     ${statBar("HP", `${currentHp} / ${maxHp}`, "hp", `${hpPercent}%`)}
 
                     <div class="tiles gm-stat-tiles">

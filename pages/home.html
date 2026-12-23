@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="/css/components/modals.css">
     <link rel="stylesheet" href="/css/components/message-modal.css">
     <link rel="stylesheet" href="/css/components/user-profile.css">
+    <link rel="stylesheet" href="/css/pages/home.css">
 </head>
 
 <body>
@@ -47,29 +48,62 @@
 
     <!-- MAIN PAGE ELEMENTS -->
     <main>
-        <div class="grid">
-            <div class="container flex-grow">
-                <h2>Create session</h2>
-                <hr>
-                <h6>Name of the session</h6>
-                <input type="text" name="" id="create-session-name">
-                <button id="create-session" class="with-icon icon-dice" title="Create a new session">Create</button>
+        <div class="container home-hero">
+            <div class="home-hero-brand">
+                <img src="/assets/icons/pokeball.svg" alt="">
             </div>
 
-            <div class="container flex-grow">
-                <h2>Join a session</h2>
-                <hr>
-                <h6>Acess key</h6>
-                <input id="join-session-name" type="text" name="" id="">
-                <button id="join-session" class="with-icon icon-key"
-                    title="Join a session with an access key">Join</button>
+            <div class="home-hero-content">
+                <div class="column home-hero-title">
+                    <span class="panel-label">PokéDesk</span>
+                    <h1>Sessions</h1>
+                    <span class="tiny-text home-hero-hint">
+                        Create a table as Game Master or join one with an access key.
+                    </span>
+                </div>
+
+                <div class="home-hero-forms">
+                    <div class="home-action">
+                        <h6>Create a session</h6>
+
+                        <div class="row home-form-row">
+                            <div class="flex-grow">
+                                <input type="text" id="create-session-name">
+                            </div>
+
+                            <button id="create-session" type="button" class="with-icon icon-dice"
+                                title="Create a new session">Create</button>
+                        </div>
+                    </div>
+
+                    <div class="home-action">
+                        <h6>Join a session</h6>
+
+                        <div class="row home-form-row">
+                            <div class="flex-grow">
+                                <input type="text" id="join-session-name">
+                            </div>
+
+                            <button id="join-session" type="button" class="with-icon icon-key"
+                                title="Join a session with an access key">Join</button>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="container">
-            <h2>Last user sessions</h2>
-            <hr>
-            <div id="last-sessions" class="column"></div>
+        <div class="grid home-sessions">
+            <div class="container flex-grow">
+                <h2>Sessions as Game Master</h2>
+                <hr>
+                <div id="user-sessions" class="column"></div>
+            </div>
+
+            <div class="container flex-grow">
+                <h2>Sessions as Player</h2>
+                <hr>
+                <div id="player-sessions" class="column"></div>
+            </div>
         </div>
     </main>
 

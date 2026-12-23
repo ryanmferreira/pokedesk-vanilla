@@ -2,6 +2,30 @@
    GAME MASTER
    ========================================================================== */
 
+/* Page layout ----------------------------------------------------------- */
+
+.gm-header-card,
+#players {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
+#players {
+    flex-grow: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    align-items: stretch;
+    align-content: start;
+    min-height: 0;
+}
+
+#players > .flex-grow {
+    grid-column: 1 / -1;
+}
+
 /* Session header -------------------------------------------------------- */
 
 .gm-header-card {
@@ -13,14 +37,8 @@
     gap: 12px;
 }
 
-.gm-header-title {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
 .gm-session-id-row {
+    flex-wrap: wrap;
     gap: 12px;
     min-width: 0;
 }
@@ -39,10 +57,6 @@
 }
 
 /* Character cards ------------------------------------------------------- */
-
-#players {
-    align-items: start;
-}
 
 .characters {
     min-width: 0;
@@ -364,6 +378,13 @@
    RESPONSIVE
    ========================================================================== */
 
+@media screen and (max-width: 1240px) {
+
+    #players {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 @media screen and (max-width: 950px) {
 
     .gm-inspect-modal {
@@ -380,10 +401,6 @@
     .gm-inspect-modal,
     .gm-pokemon-modal {
         width: 100%;
-    }
-
-    #players {
-        grid-template-columns: 1fr;
     }
 
     .gm-character-sections {
