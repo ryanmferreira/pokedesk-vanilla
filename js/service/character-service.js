@@ -33,7 +33,7 @@ export async function saveCharacter(user, characterData) {
             lastSaved: Date.now(),
             image: characterData.image || "",
             campaignRole: characterData.campaignRole || "Player",
-            points: characterData.points || 8,
+            points: characterData.points ?? 8,
             additionalPoints: characterData.additionalPoints || {},
             name: characterData.name || "",
             class: characterData.class || "",

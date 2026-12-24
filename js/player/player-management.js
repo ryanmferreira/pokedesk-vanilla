@@ -162,11 +162,26 @@ function getMaxAttributePoints() {
     return (Number(characterState?.points) || 0) + 4;
 }
 
+export function getAvailableAttributePoints() {
+    return getMaxAttributePoints() - getUsedAttributePoints();
+}
+
 export function updateAvailablePoints() {
     if (!avaliablePoints) return;
 
-    const remainingPoints = getMaxAttributePoints() - getUsedAttributePoints();
-    avaliablePoints.innerText = `Points to distribute: ${remainingPoints}`;
+    avaliablePoints.innerText = `Points to distribute: ${getAvailableAttributePoints()}`;
+}
+
+export function alterCharacterPoints(quantity) {
+    const currentPoints = Math.max(0, Number(characterState.points) || 0);
+    const minimumPoints = Math.max(0, getUsedAttributePoints() - 4);
+    const lowerBound = Math.min(currentPoints, minimumPoints);
+    const newPoints = Math.max(lowerBound, currentPoints + quantity);
+
+    characterState.points = newPoints;
+    updateAvailablePoints();
+
+    return newPoints;
 }
 
 export function alterAttribute(attributeName, quantity) {
@@ -365,6 +380,7 @@ window.updateMaxHP = updateMaxHP;
 window.updatePlayerHP = updatePlayerHP;
 window.alterAttribute = alterAttribute;
 window.alterAdditionalPoints = alterAdditionalPoints;
+window.alterCharacterPoints = alterCharacterPoints;
 window.alterHP = alterHP;
 window.getPlayerInfo = getPlayerInfo;
 window.setPlayerInfo = setPlayerInfo;

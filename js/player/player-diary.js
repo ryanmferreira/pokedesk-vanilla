@@ -1,5 +1,5 @@
 import { characterState } from "./player-state.js";
-import { alterAdditionalPoints, getAttributeTotal } from "./player-management.js";
+import { alterAdditionalPoints, alterCharacterPoints, getAttributeTotal, getAvailableAttributePoints } from "./player-management.js";
 
 /* ==========================================================================
    STATES AND SELECTORS
@@ -15,6 +15,8 @@ const cancelDiaryEditButton = document.getElementById('cancel-diary-edit');
 const diaryComposeLabel = document.getElementById('diary-compose-label');
 const diaryAdditionalPointsElement = document.getElementById('diary-additional-points');
 const diaryAdditionalSummary = document.getElementById('diary-additional-summary');
+const diaryCharacterPointsElement = document.getElementById('diary-character-points');
+const diaryCharacterPointsSummary = document.getElementById('diary-character-points-summary');
 
 const ATTRIBUTE_LABELS = {
     resistance: 'Resistance',
@@ -190,6 +192,72 @@ export function renderAdditionalPoints() {
 function changeAdditionalPoints(attributeName, quantity) {
     alterAdditionalPoints(attributeName, quantity);
     renderAdditionalPoints();
+}
+
+/* ==========================================================================
+   RENDER CHARACTER POINTS
+   ========================================================================== */
+
+export function renderCharacterPoints() {
+    if (!diaryCharacterPointsElement) return;
+
+    const points = Math.max(0, Number(characterState.points) || 0);
+    const availablePoints = getAvailableAttributePoints();
+    const usedPoints = Object.values(characterState?.attributes ?? {})
+        .reduce((total, value) => total + (Number(value) || 0), 0);
+    const minimumPoints = Math.max(0, usedPoints - 4);
+
+    diaryCharacterPointsElement.innerHTML = '';
+
+    const row = document.createElement('div');
+    row.className = 'diary-additional-row';
+
+    const identity = document.createElement('div');
+    identity.className = 'diary-additional-identity';
+
+    const name = document.createElement('span');
+    name.className = 'diary-additional-name';
+    name.textContent = 'Total points';
+
+    const total = document.createElement('span');
+    total.className = 'diary-additional-total tiny-text';
+    total.textContent = `Available to distribute: ${availablePoints}`;
+
+    identity.append(name, total);
+
+    const controls = document.createElement('div');
+    controls.className = 'static-row counter-control diary-additional-controls';
+
+    const minusButton = createCounterButton('-', () => changeCharacterPoints(-1));
+    minusButton.setAttribute('aria-label', 'Decrease character points');
+    minusButton.title = 'Decrease character points';
+    minusButton.disabled = points <= minimumPoints;
+
+    const valueElement = document.createElement('span');
+    valueElement.className = 'diary-additional-value';
+    valueElement.textContent = points;
+
+    if (points === 0) {
+        valueElement.classList.add('is-zero');
+    }
+
+    const plusButton = createCounterButton('+', () => changeCharacterPoints(1));
+    plusButton.setAttribute('aria-label', 'Increase character points');
+    plusButton.title = 'Increase character points';
+
+    controls.append(minusButton, valueElement, plusButton);
+    row.append(identity, controls);
+
+    diaryCharacterPointsElement.appendChild(row);
+
+    if (diaryCharacterPointsSummary) {
+        diaryCharacterPointsSummary.textContent = `Available: ${availablePoints}`;
+    }
+}
+
+function changeCharacterPoints(quantity) {
+    alterCharacterPoints(quantity);
+    renderCharacterPoints();
 }
 
 /* ==========================================================================
@@ -416,6 +484,7 @@ function deleteDiaryEntry(entryId) {
 export function openDiary() {
     renderDiary();
     renderAdditionalPoints();
+    renderCharacterPoints();
 
     diaryModal?.classList.remove('hidden');
     diaryTitleInput?.focus();

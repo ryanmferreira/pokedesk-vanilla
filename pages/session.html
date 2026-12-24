@@ -291,29 +291,55 @@
                     </section>
                 </div>
 
-                <!-- Additional points -->
-                <details class="diary-additional-section">
-                    <summary class="diary-additional-toggle" title="Expand or collapse additional points">
-                        <span class="panel-label">Additional points</span>
+                <div class="diary-points-grid">
+                    <!-- Additional points -->
+                    <details class="diary-additional-section">
+                        <summary class="diary-additional-toggle" title="Expand or collapse additional points">
+                            <span class="panel-label">Additional points</span>
 
-                        <span class="diary-additional-meta">
-                            <span id="diary-additional-summary" class="diary-additional-summary tiny-text">No
-                                modifiers</span>
-                            <span class="diary-additional-action" aria-hidden="true"></span>
-                            <span class="diary-additional-chevron" aria-hidden="true"></span>
-                        </span>
-                    </summary>
+                            <span class="diary-additional-meta">
+                                <span id="diary-additional-summary" class="diary-additional-summary tiny-text">No
+                                    modifiers</span>
+                                <span class="diary-additional-action" aria-hidden="true"></span>
+                                <span class="diary-additional-chevron" aria-hidden="true"></span>
+                            </span>
+                        </summary>
 
-                    <div class="diary-additional-panel">
-                        <p class="diary-additional-instructions tiny-text">
-                            Use + for buffs and - for debuffs.
-                        </p>
+                        <div class="diary-additional-panel">
+                            <p class="diary-additional-instructions tiny-text">
+                                Use + for buffs and - for debuffs.
+                            </p>
 
-                        <div id="diary-additional-points" class="diary-additional-list">
-                            <!-- Attribute bonuses go here (by JS) -->
+                            <div id="diary-additional-points" class="diary-additional-list">
+                                <!-- Attribute bonuses go here (by JS) -->
+                            </div>
                         </div>
-                    </div>
-                </details>
+                    </details>
+
+                    <!-- Character points -->
+                    <details class="diary-additional-section">
+                        <summary class="diary-additional-toggle" title="Expand or collapse character points">
+                            <span class="panel-label">Character points</span>
+
+                            <span class="diary-additional-meta">
+                                <span id="diary-character-points-summary"
+                                    class="diary-additional-summary tiny-text">Available: 0</span>
+                                <span class="diary-additional-action" aria-hidden="true"></span>
+                                <span class="diary-additional-chevron" aria-hidden="true"></span>
+                            </span>
+                        </summary>
+
+                        <div class="diary-additional-panel">
+                            <p class="diary-additional-instructions tiny-text">
+                                Use + to increase and - to decrease the character points.
+                            </p>
+
+                            <div id="diary-character-points" class="diary-additional-list diary-additional-list--single">
+                                <!-- Character points control goes here (by JS) -->
+                            </div>
+                        </div>
+                    </details>
+                </div>
             </div>
 
             <hr>
