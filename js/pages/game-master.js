@@ -95,8 +95,7 @@ function openInspectModal(char) {
     const characterClass = char.class || "Unknown Class";
     const campaignRole = char.campaignRole || "PLAYER";
 
-    const inventory = Array.isArray(char.inventory) ? char.inventory : [];
-    const bag = char.bag ? Object.values(char.bag).flat() : inventory;
+    const bag = getCharacterBagItems(char.bag);
 
     const team = Array.isArray(char.team) ? char.team : [];
     const box = Array.isArray(char.box) ? char.box : [];
@@ -167,11 +166,11 @@ function openInspectModal(char) {
         `, { collapsible: false })}
 
         <div class="gm-character-sections">
-            ${gmSection("INVENTORY", `
+            ${gmSection("BAG", `
                 <div class="gm-inventory-list">
                     ${bag.length > 0
             ? bag.map(renderBagItem).join("")
-            : `<span class="tiny-text">No items in inventory.</span>`
+            : `<span class="tiny-text">No items in bag.</span>`
         }
                 </div>
             `, { count: `${bag.length} item(s)` })}
@@ -330,6 +329,32 @@ function getCharacterMaxHp(char) {
 
 function formatCash(cash) {
     return `₽${cash ?? 0}`;
+}
+
+const BAG_CATEGORIES = [
+    "misc",
+    "potions",
+    "pokeballs",
+    "consumables",
+    "weapons",
+    "equipment",
+    "keyItems",
+    "stones",
+    "insignia"
+];
+
+function getCharacterBagItems(bag) {
+    if (!bag || typeof bag !== "object" || Array.isArray(bag)) {
+        return [];
+    }
+
+    return BAG_CATEGORIES.flatMap(category => {
+        const items = bag[category];
+
+        return Array.isArray(items)
+            ? items.filter(item => item && typeof item === "object")
+            : [];
+    });
 }
 
 function renderBagItem(item) {
