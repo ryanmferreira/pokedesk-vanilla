@@ -117,7 +117,7 @@ function detailTile(label, value, wrap = false) {
     `;
 }
 
-function formatLevelSpeed(levelSpeed) {
+export function formatLevelSpeed(levelSpeed) {
     const value = String(levelSpeed || "").trim();
 
     if (!value) {

@@ -2,7 +2,7 @@ import { characterState } from "../player/player-state.js";
 import { showMessage } from "../components/message-modal.js";
 import { loadAttackType, renderTypeBadges } from "./pokemon-info.js";
 import { clearSelection, closeEditPokemon, openEditPokemon, showSelectedPokemon } from "./pokemon-modals.js";
-import { getHealthState, openPokemonInfoModal, renderAllPokemon, renderCapturedPokemons, renderPokemonAttacks } from "./pokemon-render.js";
+import { formatLevelSpeed, getHealthState, openPokemonInfoModal, renderAllPokemon, renderCapturedPokemons, renderPokemonAttacks } from "./pokemon-render.js";
 import { addXP, calculateLevel, getMaxHp, updateLevel } from "./pokemon-rules.js";
 
 /* ==========================================================================
@@ -64,6 +64,7 @@ const selectedGenderDetails = document.getElementById('detail-gender');
 
 const selectedXpBarDetails = document.getElementById('detail-exp-bar');
 const selectedLvlDetails = document.getElementById('detail-lvl-num');
+const selectedLevelSpeedDetails = document.getElementById('detail-level-speed');
 const selectedXpDetails = document.getElementById('detail-exp-num');
 
 const selectedHappinessDetails = document.getElementById('detail-happy-text');
@@ -126,7 +127,11 @@ export function loadCurrentPokemonInfo() {
     const { level, currentXpInLevel, costForNextLevel } = calculateLevel(currentPokemon.xp, currentPokemon.levelSpeed);
 
     selectedXpDetails.textContent = `${currentXpInLevel} / ${costForNextLevel}`;
-    selectedLvlDetails.textContent = level;
+    selectedLvlDetails.textContent = `LVL ${level}`;
+
+    if (selectedLevelSpeedDetails) {
+        selectedLevelSpeedDetails.textContent = formatLevelSpeed(currentPokemon.levelSpeed);
+    }
 
     selectedHappinessDetails.textContent = currentPokemon.happiness ?? 0;
     selectedHealthDetails.textContent = `${currentPokemon.hp ?? 0} / ${getMaxHp(currentPokemon) || '?'}`;

@@ -116,6 +116,7 @@ handleSaveButton.addEventListener('click', async () => {
         const savedCharacter = await saveCharacter(user, characterState);
 
         characterState.id = savedCharacter.id;
+        characterState.lastSaved = savedCharacter.lastSaved;
 
         window.updateLastSaved();
 

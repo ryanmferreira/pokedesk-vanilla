@@ -443,7 +443,10 @@
 
                             <div class="pc-inspector__identity">
                                 <span class="panel-label">Selected Pokémon</span>
-                                <h3 id="manage-pokemon-name">No Pokémon Selected</h3>
+                                <div class="static-row pc-inspector__name-row">
+                                    <h3 id="manage-pokemon-name">No Pokémon Selected</h3>
+                                    <span id="detail-lvl-num" class="pokemon-info__level-badge">LVL ~</span>
+                                </div>
                                 <span id="detail-gender" class="tiny-text">-</span>
                                 <span id="detail-types" class="static-row pokemon-info__types"></span>
                             </div>
@@ -475,8 +478,8 @@
 
                         <div class="tiles info-tiles">
                             <div class="detail-box">
-                                <span class="panel-label">Level</span>
-                                <span id="detail-lvl-num" class="panel-value">~</span>
+                                <span class="panel-label">Level Speed</span>
+                                <span id="detail-level-speed" class="panel-value panel-value--wrap">~</span>
                             </div>
 
                             <div class="detail-box">

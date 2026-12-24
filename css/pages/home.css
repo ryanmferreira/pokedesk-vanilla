@@ -7,6 +7,17 @@ main hr {
     border-top: var(--border-dashed);
 }
 
+/* Page layout ----------------------------------------------------------- */
+
+.home-hero,
+.home-sessions {
+    width: 100%;
+    max-width: 1400px;
+    margin-inline: auto;
+    min-width: 0;
+    flex-shrink: 0;
+}
+
 /* Hero ------------------------------------------------------------------ */
 
 .home-hero {

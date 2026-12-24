@@ -87,6 +87,12 @@ export function clearSelection() {
     if (genderDetails) {
         genderDetails.textContent = '-';
     }
+
+    const levelDetails = document.getElementById('detail-lvl-num');
+
+    if (levelDetails) {
+        levelDetails.textContent = 'LVL ~';
+    }
 }
 
 export function toggleEffectInput(checkbox) {
