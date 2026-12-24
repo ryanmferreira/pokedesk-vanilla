@@ -1,5 +1,5 @@
 import { getReadableTextColor, getTypeColor, renderTypeBadges } from "./pokemon-info.js";
-import { checkPokemons, handlePokemonEdit, handlePokemonSelect, maxPartySize, updateLifeBar, updateXpBar } from "./pokemon-management.js";
+import { checkPokemons, currentPokemon as selectedPcPokemon, handlePokemonEdit, handlePokemonSelect, maxPartySize, updateLifeBar, updateXpBar } from "./pokemon-management.js";
 import { calculateLevel, getMaxHp } from "./pokemon-rules.js";
 import { showMessage } from "../components/message-modal.js";
 
@@ -255,11 +255,84 @@ function renderAttackCard(attack) {
     `;
 }
 
+function getClampedHp(pokemon) {
+    const maxHp = getMaxHp(pokemon);
+    const currentHp = Math.max(0, Math.min(maxHp, Number(pokemon.hp) || 0));
+
+    return { maxHp, currentHp };
+}
+
+function applyHpBar(statBarElement, pokemon) {
+    if (!statBarElement) {
+        return;
+    }
+
+    const { maxHp, currentHp } = getClampedHp(pokemon);
+    const percentage = updateLifeBar(pokemon);
+
+    statBarElement.classList.remove('stat-bar--healthy', 'stat-bar--wounded', 'stat-bar--critical');
+    statBarElement.classList.add(`stat-bar--${getHealthState(percentage)}`);
+
+    const valueEl = statBarElement.querySelector('.stat-bar__value');
+    if (valueEl) {
+        valueEl.textContent = `${currentHp} / ${maxHp}`;
+    }
+
+    const fillEl = statBarElement.querySelector('.stat-bar__fill');
+    if (fillEl) {
+        fillEl.style.width = percentage;
+    }
+}
+
+function renderHpManager(pokemon) {
+    const { maxHp, currentHp } = getClampedHp(pokemon);
+
+    return `
+        <details class="inspect-disclosure hp-manager" data-hp-section>
+            <summary class="inspect-disclosure__head">
+                <span class="section-title">ADJUST HP</span>
+
+                <span class="inspect-disclosure__meta">
+                    <span class="inspect-disclosure__value" data-hp-summary>${currentHp} / ${maxHp}</span>
+                    <span class="inspect-disclosure__hint" aria-hidden="true"></span>
+                    <span class="inspect-disclosure__chevron" aria-hidden="true"></span>
+                </span>
+            </summary>
+
+            <div class="inspect-disclosure__body">
+                <div class="hp-manager__grid">
+                    <div class="hp-manager__group">
+                        <label class="panel-label" for="hp-delta-amount">Adjust by</label>
+                        <div class="hp-manager__row">
+                            <input id="hp-delta-amount" type="number" class="hp-manager__input"
+                                data-hp-delta-input value="10" min="1" step="1" inputmode="numeric"
+                                aria-label="Amount to add or remove">
+                            <button type="button" class="hp-manager__btn" data-hp-delta-sign="-1">- Remove</button>
+                            <button type="button" class="hp-manager__btn" data-hp-delta-sign="1">+ Add</button>
+                        </div>
+                    </div>
+
+                    <div class="hp-manager__group">
+                        <label class="panel-label" for="hp-set-value">Set current HP</label>
+                        <div class="hp-manager__row">
+                            <input id="hp-set-value" type="number" class="hp-manager__input"
+                                data-hp-set-input value="${currentHp}" min="0" max="${maxHp}" step="1"
+                                inputmode="numeric" aria-label="Current HP value">
+                            <button type="button" class="hp-manager__btn hp-manager__btn--primary" data-hp-set-btn>Set HP</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </details>
+    `;
+}
+
 /**
  * Builds the shared "inspect" markup for a Pokémon. Used by both the player
  * (session) and the Game Master modals so they always stay in sync.
  */
-export function renderPokemonDetails(pokemon) {
+export function renderPokemonDetails(pokemon, options = {}) {
+    const { editableHp = false } = options;
     const { currentXpInLevel, costForNextLevel } = calculateLevel(pokemon.xp, pokemon.levelSpeed);
 
     const maxHp = getMaxHp(pokemon);
@@ -290,6 +363,8 @@ export function renderPokemonDetails(pokemon) {
                     ${statBar("HP", `${currentHp} / ${maxHp}`, "hp", updateLifeBar(pokemon))}
                     ${statBar("XP", `${currentXpInLevel} / ${costForNextLevel}`, "xp", updateXpBar(pokemon))}
                 </div>
+
+                ${editableHp ? renderHpManager(pokemon) : ""}
 
                 <hr>
 
@@ -358,6 +433,98 @@ export function renderPokemonAttacksPanel(pokemon) {
    POKEMON INFO MODAL
    ========================================================================== */
 
+function syncPokemonHpControls(pokemon, root) {
+    if (!root) {
+        return;
+    }
+
+    const { maxHp, currentHp } = getClampedHp(pokemon);
+    applyHpBar(root.querySelector('.inspect-layout__main .stat-bar--hp'), pokemon);
+
+    const summary = root.querySelector('[data-hp-summary]');
+    if (summary) {
+        summary.textContent = `${currentHp} / ${maxHp}`;
+    }
+
+    root.querySelectorAll('[data-hp-delta-sign]').forEach(button => {
+        const sign = Number(button.dataset.hpDeltaSign) || 0;
+        button.disabled = sign < 0 ? currentHp <= 0 : currentHp >= maxHp;
+    });
+
+    const setInput = root.querySelector('[data-hp-set-input]');
+    if (setInput) {
+        setInput.max = maxHp;
+        if (document.activeElement !== setInput) {
+            setInput.value = currentHp;
+        }
+    }
+}
+
+function updatePcInspectorHp(pokemon) {
+    if (pokemon !== selectedPcPokemon) {
+        return;
+    }
+
+    applyHpBar(document.getElementById('detail-life-bar')?.closest('.stat-bar'), pokemon);
+}
+
+function setInspectedPokemonHp(pokemon, value) {
+    const maxHp = getMaxHp(pokemon);
+    const parsed = Number.parseInt(value, 10);
+    if (Number.isNaN(parsed)) {
+        return;
+    }
+
+    pokemon.hp = Math.max(0, Math.min(maxHp, parsed));
+
+    syncPokemonHpControls(pokemon, document.getElementById('pokemon-info-content'));
+    updatePcInspectorHp(pokemon);
+    renderAllPokemon();
+}
+
+function bindPokemonHpControls(pokemon, root) {
+    const section = root?.querySelector('[data-hp-section]');
+    if (!section) {
+        return;
+    }
+
+    const deltaInput = section.querySelector('[data-hp-delta-input]');
+    const setInput = section.querySelector('[data-hp-set-input]');
+
+    section.querySelectorAll('.hp-manager__input').forEach(input => {
+        input.addEventListener('focus', () => input.select());
+    });
+
+    section.querySelectorAll('[data-hp-delta-sign]').forEach(button => {
+        button.addEventListener('click', () => {
+            const amount = Math.max(1, Math.abs(Number.parseInt(deltaInput?.value, 10)) || 1);
+            const sign = Number(button.dataset.hpDeltaSign) || 0;
+            setInspectedPokemonHp(pokemon, (Number(pokemon.hp) || 0) + sign * amount);
+        });
+    });
+
+    const applySet = () => {
+        const value = Number.parseInt(setInput?.value, 10);
+
+        if (Number.isNaN(value)) {
+            syncPokemonHpControls(pokemon, root);
+            return;
+        }
+
+        setInspectedPokemonHp(pokemon, value);
+    };
+
+    section.querySelector('[data-hp-set-btn]')?.addEventListener('click', applySet);
+    setInput?.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            applySet();
+        }
+    });
+
+    syncPokemonHpControls(pokemon, root);
+}
+
 export function openPokemonInfoModal(pokemonInfo) {
     const modal = document.getElementById('pokemon-info-modal');
     const content = document.getElementById('pokemon-info-content');
@@ -402,7 +569,8 @@ export function openPokemonInfoModal(pokemonInfo) {
         trainerEl.textContent = playerName || "Unknown";
     }
 
-    content.innerHTML = renderPokemonDetails(pokemonInfo);
+    content.innerHTML = renderPokemonDetails(pokemonInfo, { editableHp: true });
+    bindPokemonHpControls(pokemonInfo, content);
 
     if (attacksEl) {
         attacksEl.innerHTML = renderPokemonAttacksPanel(pokemonInfo);
@@ -500,6 +668,10 @@ export function renderCapturedPokemons() {
                 ${statBar("HP", `${pokemonInfo.hp ?? 0} / ${getMaxHp(pokemonInfo)}`, "hp", updateLifeBar(pokemonInfo))}
             </div>
         `;
+
+        if (pokemonInfo === selectedPcPokemon) {
+            pokemonSlot.classList.add('selected');
+        }
 
         pokemonSlot.addEventListener('click', () => {
             handlePokemonSelect(pokemonInfo);
